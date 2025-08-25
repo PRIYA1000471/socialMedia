@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+{% block content %}
+<style>
+  body {
+    background-color: #00040f;
+    color: white;
+  }
+  .notification-container {
+    max-width: 800px;
+    margin: 50px auto;
+    padding: 20px;
+  }
+  .notification-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #020b1f;
+    border: 1px solid #112240;
+    border-radius: 20px;
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    color: white;
+  }
+  .notification-left {
+    display: flex;
+    align-items: center;
+  }
+  .notification-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 15px;
+  }
+  .notification-content a {
+    color: #00bfff;
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 14px;
+  }
+  .notification-content small {
+    color: #999;
+    font-size: 12px;
+  }
+  .notification-post {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+  .btn-close {
+    filter: invert(1);
+    margin-left: 10px;
+  }
+</style>
+
+<div class="notification-container">
+  <h3 style="text-align: center; color: #00bfff;">Notifications</h3>
+  <br>
+
+  {% for notification in notifications %}
+    <div class="notification-card">
+      <div class="notification-left">
+        <a href="{% url 'profile' notification.sender.username %}">
+          {% if notification.sender.profile.image %}
+            <img src="{{ notification.sender.profile.image.url }}" class="notification-avatar">
+          {% else %}
+            <img src="{% static 'assets1/default.jpg' %}" class="notification-avatar">
+          {% endif %}
+        </a>
+        <div class="notification-content">
+          <a href="{% url 'profile' notification.sender.username %}">
+            {{ notification.sender.profile.first_name|title }} {{ notification.sender.profile.last_name|title }}
+          </a><br>
+          {% if notification.notification_type == 1 %}
+            <span>❤️ liked your picture</span>
+          {% elif notification.notification_type == 2 %}
+            <span>💬 commented on your post</span>
+          {% elif notification.notification_type == 3 %}
+            <span>👤 started following you</span>
+          {% endif %}
+          <br>
+          <small>{{ notification.date }}</small>
+        </div>
+      </div>
+
+      {% if notification.post %}
+        <a href="{{ notification.post.get_absolute_url }}">
+          <img src="{{ notification.post.picture.url }}" class="notification-post" alt="Post Thumbnail">
+        </a>
+      {% endif %}
+      <a href="{% url 'delete-notification' notification.id %}" class="btn-close" aria-label="Close"></a>
+    </div>
+  {% empty %}
+    <p style="text-align:center; color: #ccc;">No notifications found.</p>
+  {% endfor %}
+</div>
+{% endblock content %}
